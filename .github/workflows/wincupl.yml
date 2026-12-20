@@ -163,7 +163,7 @@ jobs:
 
           Set-Location $work
 
-          & "$shared\cupl.exe" -als -u "$shared\cupl.dl" virtual RunningSum.pld
+          & "$shared\cupl.exe" -als -kx -u "$shared\cupl.dl" virtual RunningSum.pld
 
           Write-Host "Exit code: $LASTEXITCODE"
 
