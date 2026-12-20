@@ -71,3 +71,42 @@ jobs:
         with:
           name: wincupl-installation-log
           path: ${{ runner.temp }}/wincupl-install.log
+
+      - name: Inspect CUPL compiler and simulator
+        shell: pwsh
+        timeout-minutes: 2
+        run: |
+          Set-Location "C:\WinCUPL\Shared"
+
+          $ErrorActionPreference = "Continue"
+
+          Write-Host "===== CUPL COMPILER ====="
+          & .\cupl.exe 2>&1
+          Write-Host "Exit code: $LASTEXITCODE"
+
+          Write-Host "===== CUPL SIMULATOR ====="
+          & .\csim.exe 2>&1
+          Write-Host "Exit code: $LASTEXITCODE"
+
+          exit 0
+
+      - name: Inspect official CUPL examples
+        if: always()
+        shell: pwsh
+        run: |
+          $examples = "C:\WinCUPL\Examples"
+
+          $files = @(
+            "ADDER\ADDER.pld",
+            "ADDER\ADDER.si",
+            "CNT16\CNT16.pld",
+            "CNT16\CNT16.si",
+            "CONTROL\CONTROL.pld",
+            "CONTROL\CONTROL.si"
+          )
+
+          foreach ($file in $files) {
+            Write-Host ""
+            Write-Host "===== $file ====="
+            Get-Content (Join-Path $examples $file)
+          }
