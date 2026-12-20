@@ -145,3 +145,37 @@ jobs:
         with:
           name: cupl-reference-results
           path: ${{ runner.temp }}/cupl-test/
+
+      - name: Compile and simulate Running Sum
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $shared = "C:\WinCUPL\Shared"
+          $work = "$env:RUNNER_TEMP\running-sum"
+
+          $env:PATH = "$shared;$env:PATH"
+          $env:LIBCUPL = $shared
+
+          New-Item -ItemType Directory -Force -Path $work
+
+          Copy-Item "src/cupl/RunningSum.pld" $work
+          Copy-Item "tests/cupl/RunningSum.si" $work
+
+          Set-Location $work
+
+          & "$shared\cupl.exe" -als -u "$shared\cupl.dl" virtual RunningSum.pld
+
+          Write-Host "Exit code: $LASTEXITCODE"
+
+          Get-ChildItem
+
+          if (Test-Path "RunningSum.so") {
+            Get-Content "RunningSum.so"
+          }
+
+      - name: Upload Running Sum results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cupl-running-sum-results
+          path: ${{ runner.temp }}/running-sum/
