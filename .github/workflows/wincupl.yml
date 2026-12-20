@@ -108,5 +108,53 @@ jobs:
           foreach ($file in $files) {
             Write-Host ""
             Write-Host "===== $file ====="
-            Get-Content (Join-Path $examples $file)
+            $path = Join-Path $examples $file
+            if (Test-Path $path) {
+              Get-Content $path
+            } else {
+              Write-Host "Example not available: $file"
+            }
           }
+
+      - name: Compile and simulate reference design
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $shared = "C:\WinCUPL\Shared"
+          $work = "$env:RUNNER_TEMP\cupl-test"
+
+          New-Item -ItemType Directory -Force -Path $work
+          Copy-Item "C:\WinCUPL\Examples\ADDER\*" $work
+
+          Set-Location $work
+
+          Write-Host "===== COMPILATION ====="
+
+          & "$shared\cupl.exe" -jal -u "$shared\cupl.dl" G16V8MA ADDER.pld
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "CUPL compilation failed"
+          }
+
+          Get-ChildItem
+
+          if (!(Test-Path "ADDER.abs")) {
+            throw "Compiler did not generate ABS file"
+          }
+
+          Write-Host "===== SIMULATION ====="
+
+          & "$shared\csim.exe" -l -u "$shared\cupl.dl" ADDER.si
+
+          if ($LASTEXITCODE -ne 0) {
+            throw "CUPL simulation failed"
+          }
+
+          Get-ChildItem
+
+      - name: Upload reference verification results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cupl-reference-results
+          path: ${{ runner.temp }}/cupl-test/
