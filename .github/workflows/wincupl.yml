@@ -145,8 +145,17 @@ jobs:
           Write-Host "===== SIMULATION ====="
 
           $env:PATH = "$shared;$env:PATH"
-          $env:CUPL = $shared
-          & "$shared\csim.exe" -l ADDER
+          $env:LIBCUPL = $shared
+          $output = & "$shared\csim.exe" -l ADDER 2>&1
+          $simExit = $LASTEXITCODE
+
+          $output | ForEach-Object { Write-Host $_ }
+          $output | Out-File "csim-output.log"
+
+          if ($simExit -ne 0 -or
+              ($output -join "`n") -match "Unable to read|could not open") {
+            throw "CSIM execution failed"
+          }
 
           if ($LASTEXITCODE -ne 0) {
             throw "CUPL simulation failed"
