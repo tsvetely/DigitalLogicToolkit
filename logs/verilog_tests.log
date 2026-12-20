@@ -1,0 +1,14 @@
+VCD info: dumpfile results/verilog_waveform.vcd opened for output.
+TEST 1 PASS: SUM=0 EXPECTED=0
+TEST 2 PASS: SUM=10 EXPECTED=10
+TEST 3 PASS: SUM=45 EXPECTED=45
+TEST 4 PASS: SUM=32385 EXPECTED=32385
+TEST 5 PASS: SUM=45 EXPECTED=45
+TEST 6 PASS: RESET
+TEST 7 PASS: SUM=45 EXPECTED=45
+TEST 8 PASS: SUM=45 EXPECTED=45
+----------------------------
+PASSED: 8
+FAILED: 0
+----------------------------
+tests/verilog/testbench.v:172: $finish called at 3360000 (1ps)
