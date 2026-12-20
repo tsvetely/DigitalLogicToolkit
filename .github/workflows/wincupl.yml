@@ -144,7 +144,9 @@ jobs:
 
           Write-Host "===== SIMULATION ====="
 
-          & "$shared\csim.exe" -l -u "$shared\cupl.dl" ADDER.si
+          $env:PATH = "$shared;$env:PATH"
+          $env:CUPL = $shared
+          & "$shared\csim.exe" -l ADDER
 
           if ($LASTEXITCODE -ne 0) {
             throw "CUPL simulation failed"
