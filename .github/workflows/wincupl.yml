@@ -1,0 +1,73 @@
+name: WinCUPL Verification
+
+on:
+  workflow_dispatch:
+
+jobs:
+  verify-wincupl:
+    runs-on: windows-2022
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download WinCUPL II
+        shell: pwsh
+        run: |
+          $url = "https://ww1.microchip.com/downloads/aemDocuments/documents/MPD/SoftwareLibrary/WinCUPL_II_v1_1_0.zip"
+
+          Invoke-WebRequest -Uri $url -OutFile "$env:RUNNER_TEMP\wincupl.zip"
+
+          Expand-Archive `
+            -Path "$env:RUNNER_TEMP\wincupl.zip" `
+            -DestinationPath "$env:RUNNER_TEMP\wincupl" `
+            -Force
+
+      - name: Install WinCUPL II
+        shell: pwsh
+        run: |
+          $setup = "$env:RUNNER_TEMP\wincupl\Setup.exe"
+          $log = "$env:RUNNER_TEMP\wincupl-install.log"
+
+          $process = Start-Process `
+            -FilePath $setup `
+            -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /DIR=C:\WinCUPL /LOG=$log" `
+            -Wait `
+            -PassThru
+
+          Write-Host "Installer exit code: $($process.ExitCode)"
+
+          if ($process.ExitCode -ne 0) {
+            throw "WinCUPL installation failed"
+          }
+
+      - name: Discover installed tools
+        shell: pwsh
+        run: |
+          $roots = @(
+            "C:\WinCUPL",
+            "C:\Program Files\Microchip",
+            "C:\Program Files (x86)\Microchip",
+            "C:\Program Files (x86)\Atmel"
+          )
+
+          foreach ($root in $roots) {
+            if (Test-Path $root) {
+              Write-Host "Scanning $root"
+
+              Get-ChildItem `
+                -Path $root `
+                -Recurse `
+                -File `
+                -ErrorAction SilentlyContinue |
+                Select-Object -ExpandProperty FullName
+            }
+          }
+
+      - name: Upload installation log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wincupl-installation-log
+          path: ${{ runner.temp }}/wincupl-install.log
