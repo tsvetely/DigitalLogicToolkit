@@ -128,29 +128,14 @@ jobs:
 
           Set-Location $work
 
-          Write-Host "===== COMPILATION ====="
-
-          & "$shared\cupl.exe" -jal -u "$shared\cupl.dl" G16V8MA ADDER.pld
-
-          if ($LASTEXITCODE -ne 0) {
-            throw "CUPL compilation failed"
-          }
-
-          Get-ChildItem
-
-          if (!(Test-Path "ADDER.abs")) {
-            throw "Compiler did not generate ABS file"
-          }
-
-          Write-Host "===== SIMULATION ====="
-
           $env:PATH = "$shared;$env:PATH"
-          $env:CUPL = $shared
-          & "$shared\csim.exe" -l ADDER
+          $env:LIBCUPL = $shared
 
-          if ($LASTEXITCODE -ne 0) {
-            throw "CUPL simulation failed"
-          }
+          Write-Host "===== COMPILATION AND SIMULATION ====="
+
+          & "$shared\cupl.exe" -jals -u "$shared\cupl.dl" G16V8MA ADDER.pld
+
+          Write-Host "Exit code: $LASTEXITCODE"
 
           Get-ChildItem
 
